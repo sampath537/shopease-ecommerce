@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Log in — ShopEase</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="logo"><span>Shop</span>Ease</div>
+    <nav class="site-nav">
+        <a href="index.html">Shop</a>
+        <a href="cart.html" class="nav-cart">Cart (<span id="cart-count">0</span>)</a>
+        <span id="nav-user-area"></span>
+    </nav>
+</header>
+
+<main>
+    <div class="form-card">
+        <h1 class="page-title" style="text-align:center;">Log in</h1>
+        <div id="form-error" class="form-error"></div>
+        <form id="login-form">
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Log in</button>
+        </form>
+        <div class="form-footer-link">
+            Don't have an account? <a href="register.html" style="color: var(--accent); font-weight:600;">Sign up</a>
+        </div>
+        <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:16px;">
+            Demo admin: admin@shop.com / admin123
+        </p>
+    </div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById("form-error");
+    errorBox.style.display = "none";
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const auth = await apiRequest("/auth/login", { method: "POST", body: { email, password } });
+        saveSession(auth);
+        window.location.href = "index.html";
+    } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+    }
+});
+</script>
+</body>
+</html>

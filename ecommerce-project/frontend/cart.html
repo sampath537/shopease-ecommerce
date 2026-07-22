@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart — ShopEase</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="logo"><span>Shop</span>Ease</div>
+    <nav class="site-nav">
+        <a href="index.html">Shop</a>
+        <a href="cart.html" class="nav-cart">Cart (<span id="cart-count">0</span>)</a>
+        <span id="nav-user-area"></span>
+    </nav>
+</header>
+
+<main>
+    <h1 class="page-title">Your Cart</h1>
+    <div id="form-error" class="form-error"></div>
+    <div id="cart-list"></div>
+    <div id="cart-summary-area"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+function renderCart() {
+    const cart = getCart();
+    const list = document.getElementById("cart-list");
+    const summaryArea = document.getElementById("cart-summary-area");
+
+    if (cart.length === 0) {
+        list.innerHTML = `<div class="empty-state">Your cart is empty. <a href="index.html" style="color:var(--accent); font-weight:600;">Go shopping →</a></div>`;
+        summaryArea.innerHTML = "";
+        return;
+    }
+
+    list.innerHTML = cart.map(item => `
+        <div class="cart-row">
+            <img src="${item.imageUrl || 'https://via.placeholder.com/64'}" alt="${item.name}">
+            <div><strong>${item.name}</strong><div style="color:var(--muted); font-size:13px;">$${item.price.toFixed(2)} each</div></div>
+            <div class="qty-controls">
+                <button class="btn btn-outline" data-action="dec" data-id="${item.productId}">−</button>
+                <span>${item.quantity}</span>
+                <button class="btn btn-outline" data-action="inc" data-id="${item.productId}">+</button>
+            </div>
+            <div><strong>$${(item.price * item.quantity).toFixed(2)}</strong></div>
+            <button class="btn btn-outline" data-action="remove" data-id="${item.productId}">Remove</button>
+        </div>
+    `).join("");
+
+    summaryArea.innerHTML = `
+        <div class="cart-summary">
+            <div class="total-row"><span>Total</span><span>$${cartTotal().toFixed(2)}</span></div>
+            <button id="checkout-btn" class="btn btn-primary" style="width:100%;">Checkout</button>
+        </div>
+    `;
+
+    list.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = Number(btn.dataset.id);
+            const action = btn.dataset.action;
+            const cart = getCart();
+            const item = cart.find(i => i.productId === id);
+            if (action === "inc") setQuantity(id, item.quantity + 1);
+            if (action === "dec") setQuantity(id, item.quantity - 1);
+            if (action === "remove") removeFromCart(id);
+            renderCart();
+        });
+    });
+
+    document.getElementById("checkout-btn").addEventListener("click", checkout);
+}
+
+async function checkout() {
+    const errorBox = document.getElementById("form-error");
+    errorBox.style.display = "none";
+
+    if (!isLoggedIn()) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    const items = getCart().map(i => ({ productId: i.productId, quantity: i.quantity }));
+
+    try {
+        await apiRequest("/orders/checkout", { method: "POST", body: { items }, auth: true });
+        clearCart();
+        window.location.href = "orders.html";
+    } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+    }
+}
+
+renderCart();
+</script>
+</body>
+</html>

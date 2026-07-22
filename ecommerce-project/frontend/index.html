@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEase — Home</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="logo"><span>Shop</span>Ease</div>
+    <nav class="site-nav">
+        <a href="index.html">Shop</a>
+        <a href="cart.html" class="nav-cart">Cart (<span id="cart-count">0</span>)</a>
+        <span id="nav-user-area"></span>
+    </nav>
+</header>
+
+<main>
+    <h1 class="page-title">All Products</h1>
+    <p class="page-subtitle">Browse the catalog. Add anything to your cart to check out.</p>
+
+    <div class="toolbar">
+        <input type="text" id="search-input" placeholder="Search products...">
+        <select id="category-select">
+            <option value="">All categories</option>
+        </select>
+    </div>
+
+    <div id="product-grid" class="product-grid"></div>
+    <div id="empty-state" class="empty-state" style="display:none;">No products found.</div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+let allProducts = [];
+
+async function loadProducts() {
+    try {
+        allProducts = await apiRequest("/products");
+        populateCategories();
+        renderProducts(allProducts);
+    } catch (err) {
+        document.getElementById("product-grid").innerHTML =
+            `<div class="empty-state">Couldn't reach the server. Is the backend running on port 8080?<br><small>${err.message}</small></div>`;
+    }
+}
+
+function populateCategories() {
+    const select = document.getElementById("category-select");
+    const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+    categories.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        select.appendChild(opt);
+    });
+}
+
+function renderProducts(products) {
+    const grid = document.getElementById("product-grid");
+    const emptyState = document.getElementById("empty-state");
+    grid.innerHTML = "";
+    emptyState.style.display = products.length ? "none" : "block";
+
+    products.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+            <img src="${p.imageUrl || 'https://via.placeholder.com/300?text=' + encodeURIComponent(p.name)}" alt="${p.name}">
+            <div class="body">
+                <span class="category-tag">${p.category || "General"}</span>
+                <h3>${p.name}</h3>
+                <div class="stock-note">${p.stockQuantity > 0 ? p.stockQuantity + " in stock" : "Out of stock"}</div>
+                <div class="price">$${Number(p.price).toFixed(2)}</div>
+                <button class="btn btn-primary" ${p.stockQuantity <= 0 ? "disabled" : ""} data-id="${p.id}">
+                    ${p.stockQuantity <= 0 ? "Out of stock" : "Add to cart"}
+                </button>
+            </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+            addToCart(p, 1);
+        });
+        grid.appendChild(card);
+    });
+}
+
+function applyFilters() {
+    const search = document.getElementById("search-input").value.toLowerCase();
+    const category = document.getElementById("category-select").value;
+    let filtered = allProducts;
+    if (category) filtered = filtered.filter(p => p.category === category);
+    if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
+    renderProducts(filtered);
+}
+
+document.getElementById("search-input").addEventListener("input", applyFilters);
+document.getElementById("category-select").addEventListener("change", applyFilters);
+
+loadProducts();
+</script>
+</body>
+</html>

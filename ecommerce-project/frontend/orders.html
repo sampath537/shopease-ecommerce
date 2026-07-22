@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — ShopEase</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="logo"><span>Shop</span>Ease</div>
+    <nav class="site-nav">
+        <a href="index.html">Shop</a>
+        <a href="cart.html" class="nav-cart">Cart (<span id="cart-count">0</span>)</a>
+        <span id="nav-user-area"></span>
+    </nav>
+</header>
+
+<main>
+    <h1 class="page-title">My Orders</h1>
+    <div id="orders-list"></div>
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/cart.js"></script>
+<script>
+async function loadOrders() {
+    const container = document.getElementById("orders-list");
+    if (!isLoggedIn()) {
+        container.innerHTML = `<div class="empty-state">Please <a href="login.html" style="color:var(--accent); font-weight:600;">log in</a> to see your orders.</div>`;
+        return;
+    }
+    try {
+        const orders = await apiRequest("/orders/my", { auth: true });
+        if (orders.length === 0) {
+            container.innerHTML = `<div class="empty-state">No orders yet.</div>`;
+            return;
+        }
+        container.innerHTML = orders.map(order => `
+            <div class="form-card" style="max-width:700px; margin: 0 0 18px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <strong>Order #${order.id}</strong>
+                    <span class="badge">${order.status}</span>
+                </div>
+                <div style="color:var(--muted); font-size:13px; margin-bottom:10px;">
+                    Placed ${new Date(order.createdAt).toLocaleString()}
+                </div>
+                ${order.items.map(item => `
+                    <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); font-size:14px;">
+                        <span>${item.product.name} × ${item.quantity}</span>
+                        <span>$${(item.priceAtPurchase * item.quantity).toFixed(2)}</span>
+                    </div>
+                `).join("")}
+                <div style="display:flex; justify-content:space-between; font-weight:700; margin-top:10px;">
+                    <span>Total</span><span>$${Number(order.totalAmount).toFixed(2)}</span>
+                </div>
+            </div>
+        `).join("");
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state">Couldn't load orders. ${err.message}</div>`;
+    }
+}
+
+loadOrders();
+</script>
+</body>
+</html>
