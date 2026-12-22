@@ -66,25 +66,44 @@ function renderProducts(products) {
     emptyState.style.display = products.length ? "none" : "block";
 
     products.forEach(p => {
-        const card = document.createElement("div");
-        card.className = "product-card";
-        card.innerHTML = `
-            <img src="${p.imageUrl || 'https://via.placeholder.com/300?text=' + encodeURIComponent(p.name)}" alt="${p.name}">
-            <div class="body">
-                <span class="category-tag">${p.category || "General"}</span>
-                <h3>${p.name}</h3>
-                <div class="stock-note">${p.stockQuantity > 0 ? p.stockQuantity + " in stock" : "Out of stock"}</div>
-                <div class="price">$${Number(p.price).toFixed(2)}</div>
-                <button class="btn btn-primary" ${p.stockQuantity <= 0 ? "disabled" : ""} data-id="${p.id}">
-                    ${p.stockQuantity <= 0 ? "Out of stock" : "Add to cart"}
-                </button>
-            </div>
-        `;
-        card.querySelector("button").addEventListener("click", () => {
-            addToCart(p, 1);
-        });
-        grid.appendChild(card);
+
+    const imageMap = {
+    "Laptop": "image/laptop.jpg",
+    "Smartphone": "image/smartphone.jpg",
+    "Headphones": "image/headphones.jpg",
+    "Running Shoes": "image/running-shoes.jpg",
+    "Smart Watch": "image/smart-watch.jpg",
+    "DSLR Camera": "image/camera.jpg",
+    "Bluetooth Speaker": "image/bluetooth.jpg",
+    "T-Shirt": "image/t-shirt.jpg",
+    "Backpack": "image/backpack.jpg",
+    "Wireless Mouse": "image/mouse.jpg"
+};
+
+    p.imageUrl = imageMap[p.name] || p.imageUrl;
+
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    card.innerHTML = `
+        <img src="${p.imageUrl}" alt="${p.name}">
+        <div class="body">
+            <span class="category-tag">${p.category || "General"}</span>
+            <h3>${p.name}</h3>
+            <div class="stock-note">${p.stockQuantity > 0 ? p.stockQuantity + " in stock" : "Out of stock"}</div>
+            <div class="price">$${Number(p.price).toFixed(2)}</div>
+            <button class="btn btn-primary" ${p.stockQuantity <= 0 ? "disabled" : ""} data-id="${p.id}">
+                ${p.stockQuantity <= 0 ? "Out of stock" : "Add to cart"}
+            </button>
+        </div>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => {
+        addToCart(p, 1);
     });
+
+    grid.appendChild(card);
+});
 }
 
 function applyFilters() {

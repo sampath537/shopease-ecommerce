@@ -1,0 +1,19 @@
+# Java build files
+target/
+**/target/
+
+# STS / Eclipse files
+.classpath
+.project
+.settings/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Environment files and secrets
+.env
+.env.*
+*.class
