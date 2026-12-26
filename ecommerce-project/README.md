@@ -29,7 +29,7 @@ ecommerce-project/
 │       └── dto/               Request/response objects
 ├── database/
 │   └── schema.sql            Table definitions + sample data (readable SQL reference)
-└── frontend/                  Plain HTML/CSS/JS
+└── backend/src/main/resources/static/   Plain HTML/CSS/JS, served by the backend
     ├── index.html             Product catalog
     ├── login.html / register.html
     ├── cart.html               Cart + checkout
@@ -69,21 +69,16 @@ There's no pre-seeded admin user in H2. Register a normal account through the si
 ### Switching to MySQL instead
 If you'd prefer real MySQL (e.g. because a course/employer specifically wants to see it), `database/schema.sql` still has the full MySQL-flavored schema and sample data as reference. To switch: add the `mysql-connector-j` dependency back to `pom.xml`, and swap `application.properties` to the MySQL connection string (see comments in that file for the shape it takes).
 
-### 4. Run the frontend
-No build step needed — it's plain HTML/CSS/JS. Just open `frontend/index.html` in a browser, or serve it with a simple local server (recommended, avoids some browser file:// quirks):
-```bash
-cd frontend
-python3 -m http.server 5500
-```
-Then visit `http://localhost:5500`.
+### 4. Open the shop
+No separate step: the backend serves the pages from `backend/src/main/resources/static`. Open the address the backend runs on (port 8099, or `$PORT` if set).
 
 ## How each resume bullet maps to the code
 
 | Resume bullet | Where it lives |
 |---|---|
-| Responsive e-commerce web app (HTML/CSS/JS/Java/SQL) | `frontend/*.html`, `frontend/css/style.css`, `backend/` (Spring Boot), `database/schema.sql` |
+| Responsive e-commerce web app (HTML/CSS/JS/Java/SQL) | `backend/src/main/resources/static/`, `backend/` (Spring Boot), `database/schema.sql` |
 | User authentication | `AuthController.java` (register/login), `SessionService.java` (tokens), BCrypt hashing via `PasswordEncoder` |
-| Product management | `ProductController.java` — full CRUD, `admin.html` — CRUD UI |
+| Product management | `ProductController.java` — full CRUD, `static/admin.html` — CRUD UI |
 | CRUD operations | Every controller: `GET/POST/PUT/DELETE` mapped to repository calls |
 | Relational database concepts | `database/schema.sql` — foreign keys between `orders → users`, `order_items → orders/products`; `Order.java`/`OrderItem.java` — `@ManyToOne`/`@OneToMany` JPA relationships |
 
