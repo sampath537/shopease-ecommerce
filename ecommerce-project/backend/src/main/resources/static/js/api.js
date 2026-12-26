@@ -1,5 +1,5 @@
-// Base URL of the Spring Boot backend
-const API_BASE = "http://localhost:8099/api";
+// The backend serves these pages, so the API is on the same address
+const API_BASE = "/api";
 
 // ---- session helpers (token + user info live in localStorage) ----
 function getToken() { return localStorage.getItem("token"); }
